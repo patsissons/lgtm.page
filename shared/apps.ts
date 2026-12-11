@@ -107,6 +107,13 @@ export const apps: readonly AppEntry[] = [
     repo: "https://github.com/patsissons/prismy",
   },
   {
+    slug: "rebloomify",
+    created: "2026-12-11T20:05:37Z",
+    updated: "2026-12-11T20:05:37Z",
+    url: "https://rebloomify.com/",
+    repo: "https://github.com/patsissons/rebloomify",
+  },
+  {
     slug: "saucedapple",
     created: "2026-10-16T20:33:15Z",
     updated: "2026-10-16T20:33:15Z",
