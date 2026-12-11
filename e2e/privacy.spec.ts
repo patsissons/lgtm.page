@@ -6,5 +6,7 @@ test("the privacy policy is served at /privacy", async ({ request }) => {
   const res = await request.get("/privacy");
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("text/html");
-  expect(await res.text()).toContain("auth.lgtm.page");
+  const body = await res.text();
+  expect(body).toContain("auth.lgtm.page");
+  expect(body).toContain('href="https://github.com/patsissons/lgtm.page"');
 });

@@ -85,6 +85,9 @@ describe("handleAuth", () => {
     expect((await call("/auth/")).headers.get("content-type")).toContain(
       "text/html",
     );
+    expect(await (await call("/auth/")).text()).toContain(
+      'href="https://github.com/patsissons/lgtm.page#using-lgtmpage-sign-in-from-an-app"',
+    );
     expect(
       (
         (await (

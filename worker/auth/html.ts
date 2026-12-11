@@ -89,6 +89,6 @@ export function homePage(mount: Mount): string {
     "lgtm.page sign-in",
     `<h1>lgtm.page sign-in</h1>
 <p>The OpenID Connect provider behind sign-in for lgtm.page apps. Discovery: <a href="${escapeHtml(discovery)}"><code>${escapeHtml(discovery)}</code></a>.</p>
-<p><a href="https://github.com/patsissons/lgtm#using-lgtmpage-sign-in-from-an-app">How to use it from an app</a></p>`,
+<p><a href="https://github.com/patsissons/lgtm.page#using-lgtmpage-sign-in-from-an-app">How to use it from an app</a></p>`,
   );
 }
