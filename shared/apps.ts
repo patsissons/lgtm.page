@@ -18,6 +18,13 @@ export const apps: readonly AppEntry[] = [
     repo: "https://github.com/patsissons/aidios",
   },
   {
+    slug: "apps",
+    created: "2026-12-23T22:12:08Z",
+    updated: "2026-12-23T22:12:08Z",
+    url: "https://apps.lgtm.page/",
+    repo: "https://github.com/patsissons/lgtmapps",
+  },
+  {
     slug: "bazillion",
     created: "2026-10-29T00:28:24Z",
     updated: "2026-11-21T05:08:54Z",
