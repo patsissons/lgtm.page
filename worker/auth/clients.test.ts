@@ -8,6 +8,7 @@ import {
   isAllowedOrigin,
   isAllowedRedirect,
   verifyClientSecret,
+  wildcardClient,
 } from "./clients";
 
 const REGISTRY: AppEntry[] = [
@@ -53,6 +54,74 @@ describe("findClient", () => {
   it("uses the real registry by default", () => {
     expect(findClient("wavelength")?.origin).toBe(
       "https://wavelength.lgtm.page",
+    );
+  });
+});
+
+describe("wildcard clients", () => {
+  const SITES: AppEntry[] = [
+    ...REGISTRY,
+    {
+      slug: "unsleep",
+      created: "2026-01-01T00:00:00Z",
+      updated: "2026-01-01T00:00:00Z",
+      site: "https://raw.githubusercontent.com/x/unsleep/refs/heads/main/site",
+    },
+  ];
+  const cases: [string, boolean][] = [
+    ["https://brand-new.lgtm.page", true],
+    ["https://a.lgtm.page", true],
+    ["https://my-site-pr-12.lgtm.page", true],
+    // A hosted registry app's origin is its own to use this way too.
+    ["https://wavelength.lgtm.page", true],
+    ["http://brand-new.lgtm.page", false],
+    ["https://brand-new.lgtm.page/", false],
+    ["https://brand-new.lgtm.page:8443", false],
+    ["https://brand-new.lgtm.page/path", false],
+    ["https://a.b.lgtm.page", false],
+    ["https://lgtm.page", false],
+    ["https://.lgtm.page", false],
+    ["https://-x.lgtm.page", false],
+    ["https://x-.lgtm.page", false],
+    ["https://UPPER.lgtm.page", false],
+    ["https://user@x.lgtm.page", false],
+    ["https://x.lgtm.page?y", false],
+    ["https://x.lgtm.page#y", false],
+    ["https://auth.lgtm.page", false],
+    ["https://www.lgtm.page", false],
+    // A proxied site serves a repo's files; it is never a client.
+    ["https://unsleep.lgtm.page", false],
+    ["https://brand-new.lgtm.page.evil.com", false],
+    ["https://evillgtm.page", false],
+    ["https://x.evillgtm.page", false],
+    ["brand-new", false],
+  ];
+  it.each(cases)("%s -> %s", (id, allowed) => {
+    expect(wildcardClient(id, SITES) !== null).toBe(allowed);
+    expect(findClient(id, SITES) !== null).toBe(allowed);
+    expect(isAllowedOrigin(id, SITES)).toBe(
+      allowed || id === "https://lgtm.page",
+    );
+  });
+
+  it("names the client by its origin and keeps redirects there", () => {
+    const client = findClient("https://brand-new.lgtm.page", SITES)!;
+    expect(client).toEqual({
+      id: "https://brand-new.lgtm.page",
+      origin: "https://brand-new.lgtm.page",
+    });
+    expect(
+      isAllowedRedirect(client, "https://brand-new.lgtm.page/_lgtm/v1/cb"),
+    ).toBe(true);
+    expect(isAllowedRedirect(client, "https://other.lgtm.page/cb")).toBe(false);
+    expect(isAllowedRedirect(client, "http://localhost:8787/cb")).toBe(true);
+  });
+
+  it("is off for a domain that is not listed", () => {
+    expect(findClient("https://x.lgtm.page", SITES, [])).toBeNull();
+    expect(isAllowedOrigin("https://x.lgtm.page", SITES, [])).toBe(false);
+    expect(findClient("https://x.example.dev", SITES, ["example.dev"])).toEqual(
+      { id: "https://x.example.dev", origin: "https://x.example.dev" },
     );
   });
 });

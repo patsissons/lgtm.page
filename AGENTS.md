@@ -117,6 +117,15 @@ Commit in small, modular units (one logical change per commit).
   registry entry with a `url`, and a `redirect_uri` is allowed on the origin
   of that `url` (any path) or on `http://localhost` / `127.0.0.1` / `[::1]`. There
   is no second allowlist; `worker/auth/clients.ts` reads `shared/apps.ts`.
+- **Wildcard clients are the one exception.** `wildcardClient`
+  (`worker/auth/clients.ts`) accepts a `client_id` that is exactly
+  `https://<label>.lgtm.page` (`WILDCARD_DOMAINS`; one label, default port)
+  with no registry entry, so an LGTM site (patsissons/lgtmapps) can sign
+  people in the moment it is deployed. The client's id, origin and token
+  `aud` are all that origin, and redirects must stay on it. `auth`, `www`
+  and proxied-site slugs are excluded: a proxied site serves a repo's files
+  and must never be a client. This is safe only because nobody else can
+  serve a host under the domain; never list a domain where that is untrue.
 - **One KV write per login.** `AUTH_KV` only burns redeemed codes
   (`code:<jti>`, `burnCode`). The pending request (`lgtm_auth_txn`), the
   authorization code and the broker session (`lgtm_auth_session`) are
@@ -150,7 +159,7 @@ Env`) because CI has no `.dev.vars` for `wrangler types` to read. Do not
   provider callback requires the txn cookie's id to equal `state`;
   `/logout` only redirects to a URI the named client could sign in with;
   everything is `no-store`; HTML is never framed; CORS reflects only
-  registry origins and loopback, with `*` for discovery and JWKS only.
+  registry origins, wildcard-client origins and loopback, with `*` for discovery and JWKS only.
 - **E2e is hermetic** for the broker too: Playwright starts
   `e2e/stub-provider.ts` on 5199 and the dev server with
   `CLOUDFLARE_ENV=e2e`, which selects `env.e2e` in `wrangler.jsonc`
