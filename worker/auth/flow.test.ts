@@ -276,4 +276,75 @@ describe("the whole flow", () => {
       "/login/oauth/authorize",
     );
   });
+
+  it("signs a user in to an LGTM site that is not in the registry", async () => {
+    const doc = await discovery();
+    const { verifier, challenge } = await pkce();
+    const pat = browser();
+    const origin = "https://brand-new.lgtm.page";
+    const redirectUri = `${origin}/_lgtm/v1/auth/callback`;
+
+    const authorize = new URL(doc.authorization_endpoint);
+    for (const [k, v] of Object.entries({
+      client_id: origin,
+      redirect_uri: redirectUri,
+      response_type: "code",
+      scope: "openid email profile",
+      provider: "github",
+      nonce: "n",
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+    })) {
+      authorize.searchParams.set(k, v);
+    }
+    let res = await pat.get(authorize.href);
+    expect(res.status).toBe(302);
+    const atProvider = new URL(res.headers.get("location")!);
+    const callback = new URL(atProvider.searchParams.get("redirect_uri")!);
+    callback.searchParams.set("code", "provider-code");
+    callback.searchParams.set("state", atProvider.searchParams.get("state")!);
+    res = await pat.get(callback.href);
+    const back = new URL(res.headers.get("location")!);
+    expect(back.origin + back.pathname).toBe(redirectUri);
+
+    const tokenUrl = new URL(doc.token_endpoint);
+    const redeem = (clientId: string) =>
+      handleAuth(
+        new Request(tokenUrl, {
+          method: "POST",
+          headers: { "content-type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "authorization_code",
+            code: back.searchParams.get("code")!,
+            redirect_uri: redirectUri,
+            client_id: clientId,
+            code_verifier: verifier,
+          }),
+        }),
+        env,
+        tokenUrl,
+        MOUNT,
+      );
+    // Another LGTM site cannot redeem the code.
+    expect((await redeem("https://other.lgtm.page")).status).toBe(400);
+    res = await redeem(origin);
+    expect(res.status).toBe(200);
+    const tokens = (await res.json()) as Record<string, string>;
+    const payload = tokens.id_token.split(".")[1];
+    const claims = JSON.parse(
+      atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
+    ) as Record<string, unknown>;
+    expect(claims).toMatchObject({ aud: origin, sub: "github:7", nonce: "n" });
+  });
+
+  it("keeps a wildcard client's redirect on its own origin", async () => {
+    const doc = await discovery();
+    const authorize = new URL(doc.authorization_endpoint);
+    authorize.searchParams.set("client_id", "https://brand-new.lgtm.page");
+    authorize.searchParams.set("redirect_uri", "https://other.lgtm.page/cb");
+    authorize.searchParams.set("response_type", "code");
+    const res = await browser().get(authorize.href);
+    expect(res.status).toBe(400);
+    expect(res.headers.get("location")).toBeNull();
+  });
 });

@@ -136,6 +136,13 @@ with GitHub or Google and hands your app a signed identity. Registering an
 app in `shared/apps.ts` with a `url` is all the setup there is: the
 registry is the client list (repo-only entries are left out).
 
+An [LGTM site](https://github.com/patsissons/lgtmapps) needs no registry
+entry: any `https://<name>.lgtm.page` host may sign people in with its own
+origin as the `client_id` (for example `client_id=https://myapp.lgtm.page`).
+Its redirects must stay on that origin and its tokens carry the origin as
+`aud`. `auth`, `www` and proxied sites are excluded. Listing the site on the
+index is still a registry entry, and separate.
+
 - Discovery: <https://auth.lgtm.page/.well-known/openid-configuration>
   (authorize, token, userinfo, JWKS and end-session endpoints).
 - `client_id` is your registry slug. `redirect_uri` may be any URL on your
