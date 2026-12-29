@@ -51,6 +51,41 @@ test("the cards can be sorted by update, creation or name", async ({
   await expect(titles).toHaveText(["Wavelength", "broken.lgtm.page"]);
 });
 
+test("typing in the filter narrows the cards and updates the count", async ({
+  page,
+}) => {
+  await stubApps(page);
+  await page.goto("/");
+  const cards = page.getByTestId("app-card");
+  const count = page.getByTestId("app-count");
+  await expect(count).toHaveText("2 apps");
+
+  const filter = page.getByRole("searchbox", { name: "Filter apps" });
+  // Matches the description, not just the title.
+  await filter.pressSequentially("minds");
+  await expect(count).toHaveText("1 of 2 apps");
+  await expect(cards.getByRole("heading")).toHaveText(["Wavelength"]);
+
+  await filter.fill("nothing like this");
+  await expect(count).toHaveText("0 of 2 apps");
+  await expect(cards).toHaveCount(0);
+  await expect(
+    page.getByText('No apps match "nothing like this".'),
+  ).toBeVisible();
+
+  await filter.fill("");
+  await expect(count).toHaveText("2 apps");
+  await expect(cards).toHaveCount(2);
+
+  // The filter sits to the left of the sort controls, on one row.
+  const filterBox = (await filter.boundingBox())!;
+  const sortBox = (await page
+    .getByRole("combobox", { name: "Sort by" })
+    .boundingBox())!;
+  expect(filterBox.x).toBeLessThan(sortBox.x);
+  expect(Math.abs(filterBox.y - sortBox.y)).toBeLessThan(4);
+});
+
 test("clicking anywhere on a card opens the app", async ({ page }) => {
   await stubApps(page);
   await page.goto("/");
