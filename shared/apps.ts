@@ -86,6 +86,13 @@ export const apps: readonly AppEntry[] = [
     repo: "https://github.com/patsissons/hiddengrovestrails",
   },
   {
+    slug: "imposter",
+    created: "2026-12-29T18:01:15Z",
+    updated: "2026-12-29T18:01:15Z",
+    url: "https://imposter.lgtm.page/",
+    repo: "https://github.com/patsissons/imposter",
+  },
+  {
     slug: "irl.page",
     created: "2026-11-17T19:19:09Z",
     updated: "2026-11-17T19:19:09Z",
@@ -107,6 +114,13 @@ export const apps: readonly AppEntry[] = [
     repo: "https://github.com/patsissons/macbat",
   },
   {
+    slug: "myregulars",
+    created: "2026-12-29T18:01:15Z",
+    updated: "2026-12-29T18:01:15Z",
+    url: "https://myregulars.app/",
+    repo: "https://github.com/patsissons/myregulars",
+  },
+  {
     slug: "prismy",
     created: "2026-10-25T20:18:22Z",
     updated: "2026-10-25T20:18:22Z",
@@ -126,6 +140,13 @@ export const apps: readonly AppEntry[] = [
     updated: "2026-10-16T20:33:15Z",
     url: "https://saucedapple.com/",
     repo: "https://github.com/patsissons/saucedapple",
+  },
+  {
+    slug: "spingo",
+    created: "2026-12-29T18:01:15Z",
+    updated: "2026-12-29T18:01:15Z",
+    url: "https://spingo.lgtm.page/",
+    repo: "https://github.com/patsissons/spingo",
   },
   {
     slug: "stacky",
@@ -168,6 +189,13 @@ export const apps: readonly AppEntry[] = [
     updated: "2026-10-12T20:58:43Z",
     url: "https://wavelength.lgtm.page/",
     repo: "https://github.com/patsissons/wavelength",
+  },
+  {
+    slug: "wheremyferry",
+    created: "2026-12-29T18:01:15Z",
+    updated: "2026-12-29T18:01:15Z",
+    url: "https://wheremyferry.com/",
+    repo: "https://github.com/patsissons/wheremyferry",
   },
 ];
 
