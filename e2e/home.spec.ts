@@ -70,3 +70,17 @@ test("the page never scrolls sideways", async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("a card with no image still fills its grid cell", async ({ page }) => {
+  await stubApps(page, [
+    { ...CARDS[1], slug: "short", title: "Hi", status: "ok" },
+  ]);
+  await page.goto("/");
+  const card = page.getByTestId("app-card");
+  await expect(card.getByTestId("app-card-placeholder")).toBeVisible();
+  const [cardWidth, cellWidth] = await card.evaluate((el) => [
+    el.getBoundingClientRect().width,
+    el.parentElement!.getBoundingClientRect().width,
+  ]);
+  expect(cardWidth).toBe(cellWidth);
+});

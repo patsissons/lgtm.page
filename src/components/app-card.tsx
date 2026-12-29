@@ -16,7 +16,7 @@ export function AppCard({ app }: { app: AppCardData }) {
     <article
       data-testid="app-card"
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground",
+        "group relative flex w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-card-foreground",
         "transition duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-xl hover:shadow-black/10 dark:hover:shadow-black/30",
         "focus-within:border-primary/50",
       )}
