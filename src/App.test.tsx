@@ -1,9 +1,16 @@
-import { render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { appsVersion } from "@shared/apps";
 import type { AppCard } from "@shared/types";
 import App from "./App";
+import { FILTER_DEBOUNCE_MS } from "./lib/filter-apps";
 
 const card = (
   slug: string,
@@ -102,6 +109,52 @@ describe("App", () => {
     await userEvent.click(screen.getByRole("button", { name: "A to Z" }));
     expect(titles()).toEqual(["Charlie", "Bravo", "Alpha"]);
     expect(screen.getByRole("button", { name: "Z to A" })).toBeInTheDocument();
+  });
+
+  it("filters the cards as the visitor types and counts what is showing", async () => {
+    mockApps([card("alpha"), card("bravo"), card("charlie")]);
+    render(<App />);
+    await screen.findByRole("list", { name: "Apps" });
+    const titles = () =>
+      screen.queryAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    const count = screen.getByTestId("app-count");
+    expect(count).toHaveTextContent(/^3 apps$/);
+
+    const input = screen.getByRole("searchbox", { name: "Filter apps" });
+    await userEvent.type(input, "RA");
+    // Debounced: the cards catch up once typing pauses.
+    await waitFor(() => expect(count).toHaveTextContent(/^1 of 3 apps$/));
+    expect(titles()).toEqual(["Bravo"]);
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "zzz");
+    await waitFor(() => expect(count).toHaveTextContent(/^0 of 3 apps$/));
+    expect(screen.getByText('No apps match "zzz".')).toBeInTheDocument();
+    expect(titles()).toEqual([]);
+
+    await userEvent.clear(input);
+    await waitFor(() => expect(count).toHaveTextContent(/^3 apps$/));
+    expect(titles()).toEqual(["Alpha", "Bravo", "Charlie"]);
+  });
+
+  it("waits for typing to pause before filtering", async () => {
+    mockApps([card("alpha"), card("bravo")]);
+    render(<App />);
+    await screen.findByRole("list", { name: "Apps" });
+    vi.useFakeTimers();
+    try {
+      fireEvent.change(screen.getByRole("searchbox", { name: "Filter apps" }), {
+        target: { value: "alpha" },
+      });
+      act(() => void vi.advanceTimersByTime(FILTER_DEBOUNCE_MS - 1));
+      expect(screen.getByTestId("app-count")).toHaveTextContent(/^2 apps$/);
+      act(() => void vi.advanceTimersByTime(1));
+      expect(screen.getByTestId("app-count")).toHaveTextContent(
+        /^1 of 2 apps$/,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("disables sorting until the apps load", () => {

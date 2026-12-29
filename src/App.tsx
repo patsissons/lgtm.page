@@ -2,16 +2,25 @@ import { useState } from "react";
 import { CircleCheck } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
 import { AppCard, AppCardSkeleton } from "@/components/app-card";
+import { FilterControl } from "@/components/filter-control";
 import { SortControl } from "@/components/sort-control";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { FILTER_DEBOUNCE_MS, countLabel, filterApps } from "@/lib/filter-apps";
 import { DEFAULT_SORT, sortApps } from "@/lib/sort-apps";
 import { useApps } from "@/lib/use-apps";
+import { useDebounced } from "@/lib/use-debounced";
 
 const GRID = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
 export default function App() {
   const apps = useApps();
   const [sort, setSort] = useState(DEFAULT_SORT);
+  const [query, setQuery] = useState("");
+  const filter = useDebounced(query, FILTER_DEBOUNCE_MS);
+  const shown =
+    apps.status === "ready"
+      ? sortApps(filterApps(apps.apps, filter), sort)
+      : [];
 
   return (
     <div className="safe-x mx-auto flex min-h-dvh max-w-6xl flex-col py-12 sm:py-16">
@@ -37,7 +46,16 @@ export default function App() {
 
       <main className="flex-1">
         {apps.status !== "error" && (
-          <div className="mb-4 flex justify-end">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <FilterControl
+              query={query}
+              onChange={setQuery}
+              count={
+                apps.status === "ready"
+                  ? countLabel(shown.length, apps.apps.length)
+                  : undefined
+              }
+            />
             <SortControl
               sort={sort}
               onChange={setSort}
@@ -64,9 +82,14 @@ export default function App() {
             </button>
           </div>
         )}
-        {apps.status === "ready" && (
+        {apps.status === "ready" && shown.length === 0 && filter.trim() && (
+          <p className="rounded-xl border bg-card p-6 text-muted-foreground">
+            No apps match "{filter.trim()}".
+          </p>
+        )}
+        {apps.status === "ready" && shown.length > 0 && (
           <ul className={GRID} aria-label="Apps">
-            {sortApps(apps.apps, sort).map((app) => (
+            {shown.map((app) => (
               <li key={app.slug} className="flex">
                 <AppCard app={app} />
               </li>

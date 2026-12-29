@@ -49,7 +49,10 @@ Commit in small, modular units (one logical change per commit).
   after a significant update to the app. `/api/apps` returns cards in
   registry order with both stamps; the page sorts them (`sortApps`,
   `src/lib/sort-apps.ts`), by default most recently updated first, with
-  ties A to Z by title. Apps can live on any domain. Card text and images come from each app's
+  ties A to Z by title, after narrowing them to the filter box's text
+  (`filterApps`, `src/lib/filter-apps.ts`: every word must appear in the
+  title, description, host or slug; debounced by `FILTER_DEBOUNCE_MS`),
+  with the count beside the box. Apps can live on any domain. Card text and images come from each app's
   own Open Graph tags at request time; registry `title` / `description` /
   `image` are overrides for apps with poor tags, not the normal path. They
   apply on fetch errors too, so an `image` override doubles as the image a
