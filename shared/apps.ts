@@ -107,6 +107,13 @@ export const apps: readonly AppEntry[] = [
     repo: "https://github.com/patsissons/jeoprompty",
   },
   {
+    slug: "lumy",
+    created: "2026-12-30T07:13:35Z",
+    updated: "2026-12-30T07:13:35Z",
+    url: "https://lumy.lgtm.page/",
+    repo: "https://github.com/patsissons/lumy",
+  },
+  {
     slug: "macbat",
     created: "2026-11-16T23:50:03Z",
     updated: "2026-11-16T23:50:03Z",
